@@ -1,0 +1,57 @@
+# WordPress site configuration
+#
+server {
+    listen 443 http2 ssl;
+    listen [::]:443 http2 ssl;
+
+    server_name {{ site.domain_name }};
+
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers off;
+    ssl_ciphers HIGH:!aNULL:!MD5;
+
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+
+    client_max_body_size 50m;
+
+    root {{ wp.base_dir }}/{{ site.name }};
+
+    index index.php index.html index.htm index.nginx-debian.html;
+
+    location / {
+        # First attempt to serve request as file,
+        # then as directory, then index.php args,
+        # then fall back to displaying a 404.
+        try_files $uri $uri/ /index.php?$args =404;
+
+        # Set headers
+        proxy_set_header X-Forwarded-Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # Pass PHP scripts to FastCGI server
+    location ~ \.php$ {
+        include snippets/fastcgi-php.conf;
+        fastcgi_pass unix:/var/run/php/php-fpm.sock;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        include fastcgi_params;
+    }
+
+    # Deny access to .htaccess files, if Apache's document root
+    # concurs with nginx's one
+    location ~ /\.ht {
+        deny all;
+    }
+
+    charset utf-8;
+
+    location = /favicon.ico { access_log off; log_not_found off; }
+    location = /robots.txt  { access_log off; log_not_found off; }
+
+    access_log /var/log/nginx/{{ site.domain_name }}-wp-access.log combined;
+    error_log  /var/log/nginx/{{ site.domain_name }}-wp-error.log error;
+
+    ssl_certificate /etc/letsencrypt/live/{{ site.domain_name }}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/{{ site.domain_name }}/privkey.pem;
+}

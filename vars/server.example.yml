@@ -1,0 +1,19 @@
+---
+users:
+  - username: xxxx
+    full_name: xxxx
+    ssh_public_key: xxxx
+
+user_directories:
+  - bin
+  - tmp
+  - downloads
+
+servers:
+  - name: xxxx
+    # action: xxxx
+    db_root_password: xxxx
+    users:
+      - username: xxxx
+        full_name: xxxx
+        ssh_public_key: xxxx

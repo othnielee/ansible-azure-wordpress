@@ -1,0 +1,61 @@
+---
+- name: Validate site name
+  fail:
+    msg: "Site name must be between 4 and 20 characters, contain only lowercase letters, numbers, and underscores, and cannot have consecutive underscores."
+  when: >
+    site.action is defined
+    and site.action == 'provision'
+    and site.name is not match('^(?!.*__)[a-z0-9_]{4,20}$')
+
+- name: Create database
+  mysql_db:
+    name: "{{ site.name }}_wpdb"
+    state: present
+    login_user: root
+    login_password: "{{ server.db_root_password }}"
+    login_host: localhost
+
+- name: Create database user
+  mysql_user:
+    name: "{{ site.name }}_wpuser"
+    password: "{{ site.db_password }}"
+    host: "%"
+    append_privs: true
+    priv: "{{ site.name }}_wpdb.*:ALL"
+    column_case_sensitive: true
+    state: present
+    login_user: root
+    login_password: "{{ server.db_root_password }}"
+    login_host: localhost
+
+- name: Download core wp files to site directory
+  command: >
+    wp core download --allow-root
+    --force
+    --path="{{ wp.base_dir }}/{{ site.name }}"
+
+- name: Generate config file
+  command: >
+    wp config create --allow-root
+    --dbname="{{ site.name }}_wpdb"
+    --dbuser="{{ site.name }}_wpuser"
+    --dbpass="{{ site.db_password }}"
+    --force
+    --path="{{ wp.base_dir }}/{{ site.name }}"
+
+- name: Create site
+  command: >
+    wp core install --allow-root
+    --url="{{ site.domain_name }}"
+    --title="{{ site.title }}"
+    --admin_user="{{ site.admin_user }}"
+    --admin_password="{{ site.admin_password }}"
+    --admin_email="{{ site.admin_email }}"
+    --path="{{ wp.base_dir }}/{{ site.name }}"
+
+- name: Set site file permissions
+  file:
+    path: "{{ wp.base_dir }}/{{ site.name }}"
+    owner: www-data
+    group: www-data
+    recurse: yes

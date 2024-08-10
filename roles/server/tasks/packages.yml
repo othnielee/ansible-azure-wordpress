@@ -1,0 +1,30 @@
+---
+- name: Update and upgrade apt packages
+  apt:
+    update_cache: yes
+    upgrade: yes
+
+- name: Install packages
+  apt:
+    name: "{{ item }}"
+    state: latest
+  loop:
+    - lsb-release
+    - ca-certificates
+    - apt-transport-https
+    - python3-minimal
+    - python3-pexpect
+    - python3-pip
+    - python3-pymysql
+    - expect
+    - git
+    - curl
+    - wget
+    - zip
+    - unzip
+    - fail2ban
+    - cron
+    - rsync
+    - certbot
+    - nginx
+    - mariadb-server

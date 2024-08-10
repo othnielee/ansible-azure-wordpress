@@ -1,0 +1,13 @@
+---
+- name: Provision Azure VMs
+  hosts: localhost
+  connection: local
+  collections:
+    - azure.azcollection
+
+  vars_files:
+    - vars/main.yml
+    - vars/azure.yml
+
+  roles:
+    - role: azurevm

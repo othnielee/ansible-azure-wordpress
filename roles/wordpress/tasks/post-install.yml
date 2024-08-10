@@ -1,0 +1,29 @@
+---
+- name: Check installed services
+  command: systemctl list-units --type service --all
+  register: service_list
+
+- name: Stop and disable services
+  service:
+    name: "{{ item }}"
+    state: stopped
+    enabled: no
+  loop:
+    - apache2
+  when: item + '.service' in service_list.stdout
+
+- name: Start and enable services
+  service:
+    name: "{{ item }}"
+    state: started
+    enabled: yes
+  loop:
+    - cron
+    - fail2ban
+    - nginx
+    - mariadb
+  when: item + '.service' in service_list.stdout
+
+- name: Reboot the server
+  reboot:
+    pre_reboot_delay: "{{ server_reboot_delay }}"

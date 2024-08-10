@@ -1,0 +1,28 @@
+---
+- name: Get Let's Encrypt certificate
+  command: >
+    certbot certonly --non-interactive --text --agree-tos
+    --rsa-key-size 4096
+    --webroot --webroot-path /var/www/certbot
+    --email "{{ site.admin_email }}"
+    --domain "{{ site.domain_name }}"
+  register: certbot_result
+  until: certbot_result.rc == 0
+  retries: 2
+  delay: 60
+
+- name: Add nginx site configuration
+  template:
+    src: nginx-wp-site.conf.j2
+    dest: "/etc/nginx/sites-available/{{ site.domain_name }}"
+
+- name: Enable nginx site configuration
+  file:
+    src: "/etc/nginx/sites-available/{{ site.domain_name }}"
+    dest: "/etc/nginx/sites-enabled/{{ site.domain_name }}"
+    state: link
+
+- name: Reload nginx
+  service:
+    name: nginx
+    state: reloaded

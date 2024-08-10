@@ -1,0 +1,22 @@
+---
+wp:
+  cli_download_url: https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
+  base_dir: xxxx
+
+godaddy:
+  api_base_url: https://api.godaddy.com
+  api_key: xxxx
+  api_secret: xxxx
+
+server_reboot_delay: xxxx
+
+sites:
+  - name: xxxx
+    # action: xxxx
+    server: xxxx
+    domain_name: xxxx
+    title: xxxx
+    admin_user: xxxx
+    admin_password: xxxx
+    admin_email: xxxx
+    db_password: xxxx

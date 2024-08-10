@@ -1,0 +1,89 @@
+---
+- name: Create dns records
+  include_tasks: godaddy.yml
+  vars:
+    site: "{{ site_info }}"
+  loop: "{{ sites }}"
+  loop_control:
+    loop_var: site_info
+  when: >
+    site.action is defined
+    and site.action == 'provision'
+    and site.server is defined
+    and site.server == ansible_hostname
+    and site.domain_name is defined
+
+- name: Check whether WP-CLI is already installed
+  stat:
+    path: /usr/local/bin/wp
+  register: wp_cli_installed
+
+- name: Install WP-CLI
+  get_url:
+    url: "{{ wp.cli_download_url }}"
+    dest: /usr/local/bin/wp
+    mode: "0755"
+  when: not wp_cli_installed.stat.exists
+
+- name: Set permissions on the wp base directory
+  file:
+    path: "{{ wp.base_dir }}"
+    owner: www-data
+    group: www-data
+    recurse: yes
+
+- name: Get server information
+  set_fact:
+    server_info: "{{ servers | selectattr('name', 'equalto', ansible_hostname) | first }}"
+  when: servers | selectattr('name', 'equalto', ansible_hostname) | list | length > 0
+
+- name: Install WordPress
+  include_tasks: install-wp.yml
+  vars:
+    site: "{{ site_info }}"
+    server: "{{ server_info }}"
+  loop: "{{ sites }}"
+  loop_control:
+    loop_var: site_info
+  when: >
+    site.action is defined
+    and site.action == 'provision'
+    and site.server is defined
+    and site.server == ansible_hostname
+
+- name: Setup ssl certificates
+  include_tasks: ssl-cert.yml
+  vars:
+    site: "{{ site_info }}"
+  loop: "{{ sites }}"
+  loop_control:
+    loop_var: site_info
+  when: >
+    site.action is defined
+    and site.action == 'provision'
+    and site.server is defined
+    and site.server == ansible_hostname
+    and site.domain_name is defined
+    and site.admin_email is defined
+
+- name: Add hook script to reload nginx after new cert deployments
+  template:
+    src: reload-nginx.sh.j2
+    dest: /etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh
+
+- name: Make the script executable
+  file:
+    path: /etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: Deploy fail2ban jail configuration for WordPress
+  template:
+    src: fail2ban-nginx-wp-jail.conf.j2
+    dest: /etc/fail2ban/jail.d/nginx-wordpress.conf
+
+- name: Deploy the fail2ban filter for WordPress
+  template:
+    src: fail2ban-nginx-wp-filter.conf.j2
+    dest: /etc/fail2ban/filter.d/nginx-wordpress.conf

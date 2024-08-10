@@ -1,0 +1,11 @@
+---
+- name: Provision Servers
+  hosts: all
+  become: true
+
+  vars_files:
+    - vars/main.yml
+    - vars/server.yml
+
+  roles:
+    - server

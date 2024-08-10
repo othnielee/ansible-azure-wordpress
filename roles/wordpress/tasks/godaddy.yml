@@ -1,0 +1,16 @@
+---
+- name: Create CNAME record on GoDaddy
+  vars:
+    domain_name: "{{ site.domain_name | regex_replace('^.*?([^.]+\\.[^.]+)$', '\\1') }}"
+    record_name: "{{ site.domain_name | regex_replace('\\.' + domain_name + '$', '') }}"
+  uri:
+    url: "{{ godaddy.api_base_url }}/v1/domains/{{ domain_name }}/records/CNAME/{{ record_name }}"
+    method: PUT
+    headers:
+      Authorization: "sso-key {{ godaddy.api_key }}:{{ godaddy.api_secret }}"
+      Content-Type: "application/json"
+      Accept: "application/json"
+    body:
+      - data: "{{ inventory_hostname }}"
+        ttl: 3600
+    body_format: json

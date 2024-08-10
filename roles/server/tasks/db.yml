@@ -1,0 +1,23 @@
+---
+- name: Run mysql_secure_installation
+  expect:
+    command: mysql_secure_installation
+    responses:
+      "Enter current password for root": ""
+      "Switch to unix_socket authentication": "n"
+      "Change the root password?": "y"
+      "New password:": "{{ server.db_root_password }}"
+      "Re-enter new password:": "{{ server.db_root_password }}"
+      "Remove anonymous users?": "y"
+      "Disallow root login remotely?": "y"
+      "Remove test database and access to it?": "y"
+      "Reload privilege tables now?": "y"
+    timeout: 5
+  loop: "{{ servers }}"
+  loop_control:
+    loop_var: server
+  when: >
+    server.action is defined
+    and server.action == 'provision'
+    and server.name is defined
+    and server.name == ansible_hostname

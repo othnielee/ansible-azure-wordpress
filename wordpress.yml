@@ -1,0 +1,12 @@
+---
+- name: Provision WordPress Sites
+  hosts: all
+  become: true
+
+  vars_files:
+    - vars/main.yml
+    - vars/server.yml
+    - vars/wordpress.yml
+
+  roles:
+    - wordpress

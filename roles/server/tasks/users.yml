@@ -1,0 +1,33 @@
+---
+- name: Provision global user accounts
+  include_tasks: provision-users.yml
+  vars:
+    users_list: "{{ users }}"
+    directories: "{{ user_directories }}"
+
+- name: Provision server user accounts
+  include_tasks: provision-users.yml
+  vars:
+    users_list: "{{ server.users }}"
+    directories: "{{ user_directories }}"
+  loop: "{{ servers }}"
+  loop_control:
+    loop_var: server
+  when: >
+    server.action is defined
+    and server.action == 'provision'
+    and server.name is defined
+    and server.name == ansible_hostname
+    and server.users is defined
+
+- name: Add sudo users
+  template:
+    src: 105-sudo-allowed-users.conf.j2
+    dest: /etc/sudoers.d/105-allowed-users
+
+- name: Set sudoer config file permissions
+  file:
+    path: /etc/sudoers.d/105-allowed-users
+    owner: root
+    group: root
+    mode: "0600"

@@ -1,0 +1,58 @@
+---
+- name: Create user accounts
+  user:
+    name: "{{ user.username }}"
+    comment: "{{ user.full_name }}"
+    shell: /bin/bash
+    state: present
+  loop: "{{ users_list }}"
+  loop_control:
+    loop_var: user
+
+- name: Create .ssh directories
+  file:
+    path: "/home/{{ user.username }}/.ssh"
+    state: directory
+    mode: "0700"
+    owner: "{{ user.username }}"
+    group: "{{ user.username }}"
+  loop: "{{ users_list }}"
+  loop_control:
+    loop_var: user
+
+- name: Add authorized keys
+  copy:
+    content: "{{ user.ssh_public_key | regex_replace('$', '\n') }}"
+    dest: "/home/{{ user.username }}/.ssh/authorized_keys"
+    owner: "{{ user.username }}"
+    group: "{{ user.username }}"
+    mode: "0600"
+  loop: "{{ users_list }}"
+  loop_control:
+    loop_var: user
+
+- name: Add bashrc alias definitions
+  template:
+    src: bash-aliases.j2
+    dest: "/home/{{ user.username }}/.bash_aliases"
+    owner: "{{ user.username }}"
+    group: "{{ user.username }}"
+  loop: "{{ users_list }}"
+  loop_control:
+    loop_var: user
+
+- name: Create user directories
+  file:
+    path: "/home/{{ user.username }}/{{ directory }}"
+    state: directory
+    mode: "0755"
+    owner: "{{ user.username }}"
+    group: "{{ user.username }}"
+  with_nested:
+    - "{{ users_list }}"
+    - "{{ directories }}"
+  loop_control:
+    loop_var: user_dirs
+  vars:
+    user: "{{ user_dirs.0 }}"
+    directory: "{{ user_dirs.1 }}"

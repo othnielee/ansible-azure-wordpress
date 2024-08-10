@@ -1,0 +1,35 @@
+---
+- name: Apply sshd baseline config
+  template:
+    src: 100-sshd-baseline.conf.j2
+    dest: /etc/ssh/sshd_config.d/100-baseline.conf
+
+- name: Apply sshd users config
+  template:
+    src: 105-sshd-allowed-users.conf.j2
+    dest: /etc/ssh/sshd_config.d/105-allowed-users.conf
+
+- name: Deploy fail2ban jail configuration for sshd
+  template:
+    src: fail2ban-sshd-jail.conf.j2
+    dest: /etc/fail2ban/jail.d/sshd.conf
+
+- name: Set sshd config file permissions
+  file:
+    path: "{{ item }}"
+    owner: root
+    group: root
+    mode: "0600"
+  with_items:
+    - /etc/ssh/sshd_config.d/100-baseline.conf
+    - /etc/ssh/sshd_config.d/105-allowed-users.conf
+
+- name: Restart ssh service
+  service:
+    name: sshd
+    state: restarted
+
+- name: Restart fail2ban service
+  service:
+    name: fail2ban
+    state: restarted

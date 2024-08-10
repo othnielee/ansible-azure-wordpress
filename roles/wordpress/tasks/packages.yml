@@ -1,0 +1,31 @@
+---
+- name: Install supporting packages
+  apt:
+    name: "{{ item }}"
+    state: latest
+  loop:
+    - software-properties-common
+
+- name: Install PHP and extensions
+  apt:
+    name: "{{ item }}"
+    state: latest
+  loop:
+    - php
+    - php-common
+    - php-cli
+    - php-mysql
+    - php-xml
+    - php-mbstring
+    - php-curl
+    - php-fpm
+    - php-zip
+    - php-gd
+    - php-json
+    - php-soap
+    - php-intl
+    - php-imagick
+    - php-opcache
+    - php-bcmath
+    - php-memcached
+    - php-redis

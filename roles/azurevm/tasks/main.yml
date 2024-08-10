@@ -1,0 +1,18 @@
+---
+- name: Provision Azure VM
+  include_tasks: provision.yml
+  loop: "{{ vms }}"
+  loop_control:
+    loop_var: vm
+  when: >
+    vm.action is defined
+    and vm.action == 'provision'
+
+- name: Deprovision Azure VM
+  include_tasks: deprovision.yml
+  loop: "{{ vms }}"
+  loop_control:
+    loop_var: vm
+  when: >
+    vm.action is defined
+    and vm.action == 'deprovision'

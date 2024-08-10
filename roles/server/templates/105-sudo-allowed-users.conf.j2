@@ -1,0 +1,29 @@
+# Allowed sudo users
+
+{% set allowed_users = [] -%}
+
+{% if users is defined and users -%}
+  {% for user in users -%}
+    {% if user.username not in allowed_users -%}
+      {% set _ = allowed_users.append(user.username) -%}
+    {% endif -%}
+  {% endfor -%}
+{% endif -%}
+
+{% if servers is defined and servers -%}
+  {% for server in servers -%}
+    {% if server.name == ansible_hostname -%}
+      {% if server.users is defined and server.users -%}
+        {% for user in server.users -%}
+          {% if user.username not in allowed_users -%}
+            {% set _ = allowed_users.append(user.username) -%}
+          {% endif -%}
+        {% endfor -%}
+      {% endif -%}
+    {% endif -%}
+  {% endfor -%}
+{% endif -%}
+
+{% for user in allowed_users %}
+{{ user }} ALL=(ALL) NOPASSWD:ALL
+{% endfor %}

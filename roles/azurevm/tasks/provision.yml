@@ -1,0 +1,81 @@
+---
+- name: "{{ vm.name }} : Create virtual network"
+  azure_rm_virtualnetwork:
+    resource_group: "{{ azure_resource_group }}"
+    location: "{{ vm.location }}"
+    name: "{{ vm.virtual_network }}"
+    address_prefixes: "{{ vm.vnet_address_prefixes }}"
+
+- name: "{{ vm.name }} : Create subnet"
+  azure_rm_subnet:
+    resource_group: "{{ azure_resource_group }}"
+    name: "{{ vm.subnet }}"
+    address_prefix: "{{ vm.subnet_address_prefix }}"
+    virtual_network: "{{ vm.virtual_network }}"
+
+- name: "{{ vm.name }} : Create public IP address"
+  azure_rm_publicipaddress:
+    resource_group: "{{ azure_resource_group }}"
+    location: "{{ vm.location }}"
+    name: "{{ vm.public_ip_name }}"
+    sku: "Standard"
+    domain_name: "{{ vm.name }}"
+    allocation_method: Static
+
+- name: "{{ vm.name }} : Create network security group"
+  azure_rm_securitygroup:
+    resource_group: "{{ azure_resource_group }}"
+    location: "{{ vm.location }}"
+    name: "{{ vm.security_group }}"
+    rules:
+      - name: SSH
+        protocol: Tcp
+        destination_port_range: 22
+        source_address_prefix: "{{ vm.ssh_ip_whitelist }}"
+        access: Allow
+        priority: 510
+        direction: Inbound
+      - name: HTTP
+        protocol: Tcp
+        destination_port_range: 80
+        access: Allow
+        priority: 610
+        direction: Inbound
+      - name: HTTPS
+        protocol: Tcp
+        destination_port_range: 443
+        access: Allow
+        priority: 620
+        direction: Inbound
+
+- name: "{{ vm.name }} : Create virtual network interface card"
+  azure_rm_networkinterface:
+    resource_group: "{{ azure_resource_group }}"
+    location: "{{ vm.location }}"
+    name: "{{ vm.network_interface_card }}"
+    virtual_network: "{{ vm.virtual_network }}"
+    subnet: "{{ vm.subnet }}"
+    security_group: "{{ vm.security_group }}"
+    ip_configurations:
+      - name: "{{ vm.ip_configuration_name }}"
+        public_ip_address_name: "{{ vm.public_ip_name }}"
+        primary: true
+
+- name: "{{ vm.name }} : Create VM"
+  azure_rm_virtualmachine:
+    resource_group: "{{ azure_resource_group }}"
+    location: "{{ vm.location }}"
+    name: "{{ vm.name }}"
+    vm_size: "{{ vm.vm_size }}"
+    managed_disk_type: Premium_LRS
+    admin_username: "{{ ansible_user }}"
+    ssh_password_enabled: false
+    ssh_public_keys:
+      - path: "/home/{{ ansible_user }}/.ssh/authorized_keys"
+        key_data: "{{ ansible_user_ssh_public_key }}"
+    network_interfaces: "{{ vm.network_interface_card }}"
+    image:
+      offer: "{{ vm.os_image.offer }}"
+      publisher: "{{ vm.os_image.publisher }}"
+      sku: "{{ vm.os_image.sku }}"
+      version: "{{ vm.os_image.version }}"

@@ -1,0 +1,22 @@
+---
+azure_resource_group: xxxx
+
+vms:
+  - name: xxxx
+    # action: xxxx
+    location: xxxx
+    virtual_network: xxxx
+    vnet_address_prefixes: xxxx
+    subnet: xxxx
+    subnet_address_prefix: xxxx
+    ip_configuration_name: xxxx
+    public_ip_name: xxxx
+    security_group: xxxx
+    ssh_ip_whitelist: xxxx
+    network_interface_card: xxxx
+    vm_size: xxxx
+    os_image:
+      publisher: xxxx
+      offer: xxxx
+      sku: xxxx
+      version: xxxx
