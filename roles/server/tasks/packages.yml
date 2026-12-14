@@ -12,13 +12,15 @@
     - lsb-release
     - ca-certificates
     - apt-transport-https
-    - python3-minimal
+    - python3
     - python3-pexpect
-    - python3-pip
+    - pipx
     - python3-pymysql
     - expect
     - git
     - curl
+    - jq
+    - ripgrep
     - wget
     - zip
     - unzip
