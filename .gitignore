@@ -34,9 +34,26 @@ lerna-debug.log*
 !.vscode/launch.json
 !.vscode/extensions.json
 
+# dotenv environment variable files
+.env
+.env.*
+
 # Config
 hosts
 !hosts.example
 venv
 **/vars/*.yml
 !**/vars/*.example.yml
+
+# AI agents
+CLAUDE.md
+.agents
+.opencode
+.claude
+.codex
+.cursor
+
+# App
+/config
+/data
+/work
